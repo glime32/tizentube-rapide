@@ -41,7 +41,7 @@ async function relaisRapide(portSite) {
     fs.writeFileSync(`${dossier}/tizentube-host-${hote}.json`,
       JSON.stringify({ expiresAt: Date.now() + 100 * 86400000, key: cle, cert }));
   }
-  Object.assign(process.env, { TT_SHARE_DIR: dossier, TT_PROXY_PORT: '0', TT_PROXY_HOST: '127.0.0.1' });
+  Object.assign(process.env, { TT_TEST_MODE: '1', TT_SHARE_DIR: dossier, TT_PROXY_PORT: '0', TT_PROXY_HOST: '127.0.0.1' });
   https.request = versSite(portSite);
   const serveur = require(fichier).startFastProxy();
   await new Promise((ok) => serveur.on('listening', ok));

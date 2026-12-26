@@ -47,11 +47,15 @@ with tempfile.TemporaryDirectory() as td:
         }))
     runner = td_path / "run.js"
     runner.write_text(f"""
+process.env.TT_TEST_MODE = '1';
 process.env.TT_SHARE_DIR = {json.dumps(str(share))};
 process.env.TT_PROXY_PORT = '18112';
 process.env.TT_PROXY_HOST = '127.0.0.1';
 const assert = require('assert'), net = require('net'), tls = require('tls');
 const mod = require({json.dumps(str(proxy_dst))});
+assert.strictEqual(typeof mod.onStart, 'function');
+assert.strictEqual(typeof mod.onRequest, 'function');
+assert.strictEqual(typeof mod.onStop, 'function');
 assert.strictEqual(mod.canUseFastPath(), true);
 assert.strictEqual(mod.isBlockedAdHost('googleads.g.doubleclick.net'), true);
 assert.strictEqual(mod.isBlockedAdHost('s.youtube.com'), false);

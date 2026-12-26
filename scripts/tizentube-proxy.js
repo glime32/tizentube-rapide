@@ -221,9 +221,9 @@ function startFastProxy() {
 
   // PR amont #808 : n'accepter que les connexions locales (télé elle-même ou loopback)
   proxyServer.on('connection', (socket) => {
-    const r = socket.remoteAddress || '';
-    const l = socket.localAddress || '';
-    if (r !== l && !/^127\./.test(r) && r !== '::1' && r !== '::ffff:127.0.0.1') {
+    const r = (socket.remoteAddress || '').replace(/^::ffff:/, '');
+    const l = (socket.localAddress || '').replace(/^::ffff:/, '');
+    if (r !== l && !/^127\./.test(r) && r !== '::1') {
       socket.destroy();
     }
   });
@@ -232,12 +232,29 @@ function startFastProxy() {
   return proxyServer;
 }
 
-if (require.main === module) {
+let started = false;
+function bootService() {
+  if (started) return;
+  started = true;
   if (canUseFastPath()) {
-    startFastProxy();
-  } else {
-    require('./legacy.js');
+    try {
+      startFastProxy();
+      return;
+    } catch (e) {}
   }
+  require('./legacy.js');
 }
 
-module.exports = { startFastProxy, canUseFastPath, isBlockedAdHost };
+// Sur Tizen 9, le moteur de services charge ce fichier via require() (require.main !== module).
+if (!process.env.TT_TEST_MODE) {
+  bootService();
+}
+
+module.exports = {
+  onStart: () => { bootService(); },
+  onRequest: () => {},
+  onStop: () => {},
+  startFastProxy,
+  canUseFastPath,
+  isBlockedAdHost
+};
