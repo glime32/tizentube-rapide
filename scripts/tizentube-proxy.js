@@ -215,6 +215,15 @@ function startFastProxy() {
     mitmTlsServer.emit('connection', clientSocket);
   });
 
+  // PR amont #808 : n'accepter que les connexions locales (télé elle-même ou loopback)
+  proxyServer.on('connection', (socket) => {
+    const r = socket.remoteAddress || '';
+    const l = socket.localAddress || '';
+    if (r !== l && !/^127\./.test(r) && r !== '::1' && r !== '::ffff:127.0.0.1') {
+      socket.destroy();
+    }
+  });
+
   proxyServer.listen(PROXY_PORT, PROXY_HOST);
   return proxyServer;
 }

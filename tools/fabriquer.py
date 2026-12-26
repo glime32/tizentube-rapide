@@ -198,12 +198,38 @@ def optimize_tizentube_userscript(us: str) -> str:
         "TizenTube tectonicConfig",
     )
 
+    # Retirer le console.log dans la boucle chaude JSON.parse et console.info à chaque touche télécommande
     us = require_replace(
         us,
         "if(null!=e&&null!==(t=e.playbackContext)&&void 0!==t&&t.contentPlaybackContext&&console.log(e.playbackContext.contentPlaybackContext),",
         "if(",
         "TizenTube JSON.parse console.log",
     )
+    us = require_replace(
+        us,
+        'if(console.info("Key event:",e.type,e.keyCode,e.keyCode,e.defaultPrevented),e.keyCode in Vo)',
+        'if(e.keyCode in Vo)',
+        "TizenTube keydown console.info",
+    )
+    # Backport PR #816 : les touches Volume/Muet ne réveillent pas l'écran en mode écran éteint
+    us = require_replace(
+        us,
+        "if(window.screenTurnedOffAt&&Date.now()-window.screenTurnedOffAt>1e3)",
+        "if(![173,174,175,447,448,449].includes(e.keyCode)&&window.screenTurnedOffAt&&Date.now()-window.screenTurnedOffAt>1e3)",
+        "TizenTube PR #816 volume keys",
+    )
+    # Backport PR #818 : correctif MediaSource.isTypeSupported pour formats 4K 60fps dans Cobalt
+    mse_patch = (
+        "(function(){try{if(!window.MediaSource||!MediaSource.isTypeSupported||window.__ttMsePatched)return;"
+        "window.__ttMsePatched=!0;var orig=MediaSource.isTypeSupported.bind(MediaSource),"
+        "lim={width:7680,height:4320,framerate:60,bitrate:2e8};"
+        "MediaSource.isTypeSupported=function(t){try{var s=String(t).split(';'),b=s[0];"
+        "for(var i=1;i<s.length;i++){var p=s[i].trim();if(p.toLowerCase().indexOf('codecs=')===0)b+='; '+p;"
+        "var kv=p.split('='),k=kv[0].toLowerCase(),v=parseFloat(kv[1]);"
+        "if(Object.prototype.hasOwnProperty.call(lim,k)&&!isNaN(v)&&v>lim[k])return!1}"
+        "return orig(b)}catch(e){return orig(t)}}}catch(e){}})();"
+    )
+    us = mse_patch + us
 
     old_filter = (
         "e.contents.tvBrowseRenderer.content.tvSurfaceContentRenderer.content.sectionListRenderer.contents="
@@ -342,6 +368,13 @@ def patch_tizentube(src: Path, dst: Path, userscript_path: Path | None, tv_ip: s
         """body = body.replace('</body>', `<script src="https://cdn.jsdelivr.net/npm/@foxreis/tizentube/dist/userScript.js?ver=${Date.now()}"></script></body>`);""",
         """body = body.replace('</body>', localUserScriptBuf ? '<script src="/__tt_userscript.js"></script></body>' : `<script src="https://cdn.jsdelivr.net/npm/@foxreis/tizentube/dist/userScript.js?ver=${Date.now()}"></script></body>`);""",
         "TizenTube legacy inject",
+    )
+    # Backport PR #808 dans legacy.js : restreindre le proxy à la télé elle-même
+    legacy = require_replace(
+        legacy,
+        "  proxyServer.listen(proxyPort, '0.0.0.0');",
+        "  proxyServer.on('connection', function (s) { var r = s.remoteAddress || '', l = s.localAddress || ''; if (r !== l && !/^127\\./.test(r) && r !== '::1' && r !== '::ffff:127.0.0.1') s.destroy(); });\n  proxyServer.listen(proxyPort, '0.0.0.0');",
+        "TizenTube legacy PR #808",
     )
     legacy_raw_before = len(legacy)
     legacy_stripped = strip_js_comments(legacy)

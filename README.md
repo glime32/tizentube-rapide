@@ -8,6 +8,7 @@ Remplace le service de 3,7 Mo de [TizenTube](https://github.com/reisxd/TizenTube
 - **Moins de travail OpenSSL et réseau :** `tls.createSecureContext` précompilé une seule fois, un seul `tls.Server` et un seul `http.Server` réutilisés, `https.Agent` en `keepAlive` (16 sockets) et `TCP_NODELAY` sur tous les tunnels.
 - **Coupure pub au proxy en 0 ms :** bloque `doubleclick.net`, `googleadservices.com`, `googlesyndication.com`, `adservice.google.*` et `fundingchoicesmessages.google.com` sans toucher à `s.youtube.com` (historique conservé).
 - **`userScript.js` servi depuis la RAM (`662 Ko → 408 Ko`) :** retire 30 langues inutilisées (`en` + `fr` gardées), désactive les animations de listes/scroll directement dans `window.tectonicConfig`, supprime le `console.log` dans la boucle chaude `JSON.parse`, étend le filtrage des bannières promo d'accueil (`header`, `tvMastheadRenderer`, `carouselHeaderRenderer`, `bannerPromoRenderer`, suites au scroll), et coupe aperçus auto, DeArrow et vérif de mise à jour par défaut.
+- **Correctifs amont intégrés (`#808`, `#816`, `#818`) :** proxy réservé aux connexions locales de la télé, touches Volume/Muet qui ne réveillent plus l'écran en mode audio seul, patch `MediaSource.isTypeSupported` 4K 60fps, et retrait de `console.info` à chaque touche.
 - **Nettoyage du paquet :** retire les fichiers de dev non exécutés (`service/package-lock.json`, `service/utils/*`), et permet de fixer l'IP LAN du proxy sur Tizen 9 (`--tv-ip`).
 
 ## Utilisation

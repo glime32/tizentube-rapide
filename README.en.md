@@ -8,6 +8,7 @@ Replaces the 3.7 MB service in [TizenTube](https://github.com/reisxd/TizenTube) 
 - **Less OpenSSL and TCP overhead:** pre-compiled `tls.createSecureContext`, one reused `tls.Server` and `http.Server`, persistent `keepAlive` `https.Agent` (16 sockets), and `TCP_NODELAY` on all tunnels.
 - **0 ms proxy ad-host drop:** drops `doubleclick.net`, `googleadservices.com`, `googlesyndication.com`, `adservice.google.*`, and `fundingchoicesmessages.google.com` without blocking `s.youtube.com` (watch history stays intact).
 - **RAM-served `userScript.js` (`662 KB → 408 KB`):** strips 30 unused locales (`en` + `fr` kept), disables list/scroll animations inside Cobalt's `window.tectonicConfig`, removes hot `console.log` in `JSON.parse`, extends home promo/masthead filtering (`header`, `tvMastheadRenderer`, `carouselHeaderRenderer`, `bannerPromoRenderer`, scroll continuations), and disables hover previews, DeArrow, and update checks by default.
+- **Upstream backports (`#808`, `#816`, `#818`):** restricts proxy connections to the TV itself, keeps the screen off on Volume/Mute presses, patches `MediaSource.isTypeSupported` for 4K 60fps, and removes per-keypress `console.info`.
 - **Package cleanup:** strips unused dev files (`service/package-lock.json`, `service/utils/*`) and optionally patches the Tizen 9 LAN proxy IP (`--tv-ip`).
 
 ## Usage
