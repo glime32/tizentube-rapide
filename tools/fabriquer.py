@@ -369,6 +369,12 @@ def patch_tizentube(src: Path, dst: Path, userscript_path: Path | None, tv_ip: s
         """body = body.replace('</body>', localUserScriptBuf ? '<script src="/__tt_userscript.js"></script></body>' : `<script src="https://cdn.jsdelivr.net/npm/@foxreis/tizentube/dist/userScript.js?ver=${Date.now()}"></script></body>`);""",
         "TizenTube legacy inject",
     )
+    legacy = require_replace(
+        legacy,
+        "        request.pipe(targetRequest);\n      });\n      httpServer.emit(",
+        "        response.on('close', function () { if (!response.finished) targetRequest.destroy(); });\n        request.pipe(targetRequest);\n      });\n      httpServer.emit(",
+        "TizenTube legacy abandon",
+    )
     # Backport PR #808 dans legacy.js : restreindre le proxy à la télé elle-même
     legacy = require_replace(
         legacy,

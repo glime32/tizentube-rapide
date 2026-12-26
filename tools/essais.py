@@ -5,6 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 subprocess.run(["node", "--check", str(ROOT / "scripts/tizentube-proxy.js")], check=True)
+abandons = ["node", str(ROOT / "tools/essai-abandons.js")]
+subprocess.run(abandons, check=True)
 
 us_buf = b"/* test */ window.__tt = 1;"
 if len(sys.argv) > 1:
@@ -23,6 +25,8 @@ if len(sys.argv) > 1:
                     f = Path(td) / Path(name).name
                     f.write_bytes(z.read(name))
                     subprocess.run(["node", "--check", str(f)], check=True)
+            for f in ("index.js", "legacy.js"):
+                subprocess.run([*abandons, str(Path(td) / f)], check=True)
     print(f"OK .wgt TizenTube ({p.stat().st_size:,} o)")
 
 with tempfile.TemporaryDirectory() as td:

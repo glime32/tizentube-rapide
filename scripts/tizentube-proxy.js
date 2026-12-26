@@ -144,6 +144,10 @@ function startFastProxy() {
     targetRequest.on('error', () => {
       try { response.destroy(); } catch (e) {}
     });
+    // La télé est partie avant la fin : sans ça, la connexion reste prise et tout bloque après 16.
+    response.on('close', () => {
+      if (!response.writableEnded) targetRequest.destroy();
+    });
     request.pipe(targetRequest);
   });
 
