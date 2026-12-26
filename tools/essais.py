@@ -14,6 +14,7 @@ if len(sys.argv) > 1:
         ET.fromstring(z.read("config.xml").decode("utf-8"))
         us_buf = z.read("service/dist/userScript.js")
         assert b"enableAnimations=!1" in us_buf and b"__ttIsPromo" in us_buf
+        assert b"__ttMsePatched" in us_buf and b"447,448,449" in us_buf
         assert b"tlh:{translation:" not in us_buf
         assert "service/package-lock.json" not in z.namelist()
         with tempfile.TemporaryDirectory() as td:
