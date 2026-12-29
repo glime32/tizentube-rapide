@@ -13,6 +13,8 @@ Remplace le service de 3,7 Mo de [TizenTube](https://github.com/reisxd/TizenTube
 
 ## Utilisation
 
+**Télécharger :** [dernière version](https://github.com/glime32/tizentube-rapide/releases/latest), prêt à servir.
+
 ```sh
 python3 tools/fabriquer.py TizenTubeCobalt.wgt -o construit/TizenTubeCobalt-opti.wgt --tv-ip 192.168.1.X
 python3 tools/essais.py construit/TizenTubeCobalt-opti.wgt
